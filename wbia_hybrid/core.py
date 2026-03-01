@@ -19,7 +19,9 @@ DEFAULT_CONFIG = {
     'alpha': 0.8,                   # fusion weight: 0=pure LightGlue, 1=pure MiewID
     'sigmoid_k': 0.05,              # sigmoid steepness for LightGlue normalization
     'sigmoid_x0': 30.0,             # sigmoid midpoint for LightGlue normalization
-    'lightglue_config_path': None,  # passed through to LightGlue plugin
+    'lg_config_path': None,         # passed through to LightGlue plugin
+    'miewid_config_path': None,     # YAML config for MiewID model (None = use default)
+    'miewid_model_path': None,      # .bin weights for MiewID model (None = use default)
 }
 
 
@@ -43,7 +45,7 @@ def _load_config(config_path=None):
 # Score normalization
 # ---------------------------------------------------------------------------
 
-def sigmoid_normalize(raw_score, k=0.15, x0=10.0):
+def sigmoid_normalize(raw_score, k=0.05, x0=30.0):
     """Normalize a raw LightGlue score to [0, 1] using a sigmoid function.
 
     Args:
@@ -64,7 +66,7 @@ def sigmoid_normalize(raw_score, k=0.15, x0=10.0):
 # Score fusion
 # ---------------------------------------------------------------------------
 
-def fuse_scores(miewid_score, lightglue_raw, alpha, k=0.15, x0=10.0):
+def fuse_scores(miewid_score, lightglue_raw, alpha, k=0.05, x0=30.0):
     """Fuse a MiewID score with a raw LightGlue score.
 
     Args:

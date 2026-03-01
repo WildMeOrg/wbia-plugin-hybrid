@@ -14,7 +14,7 @@ class TestFuseScores:
 
     def test_alpha_zero_pure_lightglue(self):
         """alpha=0.0 should return only the sigmoid-normalized LightGlue score."""
-        expected = sigmoid_normalize(25.0, k=0.15, x0=10.0)
+        expected = sigmoid_normalize(25.0)
         result = fuse_scores(0.8, 25.0, alpha=0.0)
         assert result == pytest.approx(expected)
 
@@ -22,7 +22,7 @@ class TestFuseScores:
         """alpha=0.5 should give equal weight to both scores."""
         miewid = 0.6
         lg_raw = 15.0
-        lg_norm = sigmoid_normalize(lg_raw, k=0.15, x0=10.0)
+        lg_norm = sigmoid_normalize(lg_raw)
         expected = 0.5 * miewid + 0.5 * lg_norm
         result = fuse_scores(miewid, lg_raw, alpha=0.5)
         assert result == pytest.approx(expected)
@@ -59,7 +59,7 @@ class TestFuseScores:
     def test_zero_scores(self):
         """Both scores at zero should give a small positive value (sigmoid(0) > 0)."""
         result = fuse_scores(0.0, 0.0, alpha=0.5)
-        # sigmoid(0, x0=10) is small but positive
+        # sigmoid(0, x0=30) is small but positive
         assert result > 0.0
         assert result < 0.2
 

@@ -8,7 +8,11 @@ Two-stage pipeline:
 """
 from __future__ import absolute_import, division, print_function
 
+import os
+
 import numpy as np
+import torch
+import torch.nn.functional as F
 import tqdm
 import utool as ut
 import vtool as vt
@@ -34,6 +38,89 @@ register_preproc_annot = controller_inject.register_preprocs['annot']
 
 
 # ---------------------------------------------------------------------------
+# Custom MiewID model support
+# ---------------------------------------------------------------------------
+
+_MIEWID_MODEL_CACHE = {}  # keyed by (config_path, model_path) -> (model, config)
+
+
+def _load_custom_miewid(config_path, model_path, device=None):
+    """Load a MiewID model from explicit paths, with caching."""
+    cache_key = (config_path, model_path)
+    if cache_key in _MIEWID_MODEL_CACHE:
+        return _MIEWID_MODEL_CACHE[cache_key]
+
+    from wbia_miew_id.helpers import get_config
+    from wbia_miew_id.models import get_model
+
+    if device is None:
+        device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+
+    config = get_config(config_path)
+    config.use_gpu = device.type == 'cuda'
+    config.engine.device = str(device)
+
+    model = get_model(config, model_path)
+    if device.type == 'cuda':
+        model = model.cuda()
+    model.eval()
+
+    _MIEWID_MODEL_CACHE[cache_key] = (model, config)
+    print('Hybrid: loaded custom MiewID model from %s' % model_path)
+    return model, config
+
+
+def _compute_custom_miewid_distances(ibs, qaid, daid_list, model, config):
+    """Compute MiewID cosine distances using a custom-loaded model."""
+    from wbia_miew_id.datasets import PluginDataset, get_test_transforms
+    from wbia_miew_id.metrics import compute_distance_matrix
+
+    device = next(model.parameters()).device
+    image_size = (config.data.image_size[0], config.data.image_size[1])
+    transform = get_test_transforms(image_size)
+
+    all_aids = [qaid] + list(daid_list)
+    chips = ibs.get_annot_chips(all_aids)
+    image_paths = [''] * len(all_aids)
+    names = [''] * len(all_aids)
+    bboxes = [[0, 0, 0, 0]] * len(all_aids)
+    thetas = [0.0] * len(all_aids)
+    viewpoints = [None] * len(all_aids)
+
+    dataset = PluginDataset(
+        chips=chips,
+        image_paths=image_paths,
+        names=names,
+        bboxes=bboxes,
+        viewpoints=viewpoints,
+        thetas=thetas,
+        transform=transform,
+        fliplr=False,
+        crop_bbox=False,
+        use_chips=True,
+    )
+
+    dataloader = torch.utils.data.DataLoader(
+        dataset, batch_size=32, shuffle=False, num_workers=0,
+    )
+
+    embeddings = []
+    with torch.no_grad():
+        for images, *_ in dataloader:
+            images = images.to(device)
+            embs = model(images)
+            embs = F.normalize(embs, p=2, dim=1)
+            embeddings.append(embs.cpu())
+    embeddings = torch.cat(embeddings, dim=0)
+
+    # First embedding is query, rest are database
+    query_emb = embeddings[:1]
+    db_embs = embeddings[1:]
+    distmat = compute_distance_matrix(query_emb, db_embs, metric='cosine')
+    return np.array(distmat[0])
+
+
+# ---------------------------------------------------------------------------
 # Two-stage matching
 # ---------------------------------------------------------------------------
 
@@ -43,31 +130,69 @@ def _distance_to_score(distance):
 
 
 @register_ibs_method
-def hybrid_match_scores(ibs, qaid, daid_list, config_path=None, shortlist_k=None):
+def hybrid_match_scores(ibs, qaid, daid_list, config_path=None,
+                        shortlist_k=None, alpha=None, sigmoid_k=None,
+                        sigmoid_x0=None, lg_config_path=None,
+                        miewid_config_path=None, miewid_model_path=None):
     """Two-stage MiewID retrieval + LightGlue re-ranking.
+
+    All parameters override config file / default values when provided.
+    When not provided, values fall back to the config file (if config_path
+    is set) and then to DEFAULT_CONFIG.
 
     Args:
         ibs: WBIA controller.
         qaid: Query annotation ID.
         daid_list: List of database annotation IDs to match against.
         config_path: Path to hybrid config JSON (optional).
-        shortlist_k: Number of MiewID top-k candidates for LightGlue
-            re-ranking. Overrides config file value if provided.
+        shortlist_k: MiewID top-k candidates for LightGlue re-ranking.
+        alpha: Fusion weight (1.0 = pure MiewID, 0.0 = pure LightGlue).
+        sigmoid_k: Sigmoid steepness for LightGlue score normalization.
+        sigmoid_x0: Sigmoid midpoint for LightGlue score normalization.
+        lg_config_path: Config path passed through to LightGlue plugin.
+        miewid_config_path: YAML config for a custom MiewID model.
+        miewid_model_path: .bin weights for a custom MiewID model.
+            Both miewid_config_path and miewid_model_path must be valid
+            paths to use a custom model; otherwise the default is used.
 
     Returns:
         list[float]: Fused scores, one per daid in daid_list.
     """
     config = _load_config(config_path)
+
+    # Request parameters override config file values
     shortlist_k = shortlist_k if shortlist_k is not None else config['shortlist_k']
-    alpha = config['alpha']
-    sigmoid_k = config['sigmoid_k']
-    sigmoid_x0 = config['sigmoid_x0']
-    lg_config_path = config.get('lightglue_config_path')
+    alpha = alpha if alpha is not None else config['alpha']
+    sigmoid_k = sigmoid_k if sigmoid_k is not None else config['sigmoid_k']
+    sigmoid_x0 = sigmoid_x0 if sigmoid_x0 is not None else config['sigmoid_x0']
+    lg_config_path = lg_config_path if lg_config_path is not None else config.get('lg_config_path')
+    miewid_config_path = miewid_config_path if miewid_config_path is not None else config.get('miewid_config_path')
+    miewid_model_path = miewid_model_path if miewid_model_path is not None else config.get('miewid_model_path')
 
     daid_list = list(daid_list)
 
     # Stage 1: MiewID scores all candidates (fast, ~30ms total)
-    miewid_distances = ibs.miew_id_predict_light_distance(qaid, daid_list)
+    has_config = miewid_config_path is not None
+    has_model = miewid_model_path is not None
+    if has_config != has_model:
+        print('Warning: both miewid_config_path and miewid_model_path must be '
+              'set to use a custom MiewID model; falling back to default')
+
+    use_custom_miewid = (
+        has_config
+        and has_model
+        and os.path.exists(miewid_config_path)
+        and os.path.exists(miewid_model_path)
+    )
+
+    if use_custom_miewid:
+        model, mconfig = _load_custom_miewid(miewid_config_path, miewid_model_path)
+        miewid_distances = _compute_custom_miewid_distances(
+            ibs, qaid, daid_list, model, mconfig,
+        )
+    else:
+        miewid_distances = ibs.miew_id_predict_light_distance(qaid, daid_list)
+
     miewid_scores = np.array([_distance_to_score(d) for d in miewid_distances])
 
     # Select top-k for LightGlue re-ranking
@@ -107,7 +232,13 @@ class HybridConfig(dt.Config):  # NOQA
     def get_param_info_list(self):
         return [
             ut.ParamInfo('config_path', None),
-            ut.ParamInfo('shortlist_k', 50),
+            ut.ParamInfo('shortlist_k', None),
+            ut.ParamInfo('alpha', None),
+            ut.ParamInfo('sigmoid_k', None),
+            ut.ParamInfo('sigmoid_x0', None),
+            ut.ParamInfo('lg_config_path', None),
+            ut.ParamInfo('miewid_config_path', None),
+            ut.ParamInfo('miewid_model_path', None),
         ]
 
 
@@ -209,7 +340,14 @@ def wbia_plugin_hybrid(depc, qaid_list, daid_list, config):
     qaids = list(set(qaid_list))
     daids = list(set(daid_list))
 
-    shortlist_k = config.get('shortlist_k', 50)
+    # Extract all parameters from depc config (None means use defaults)
+    shortlist_k = config.get('shortlist_k', None)
+    alpha = config.get('alpha', None)
+    sigmoid_k = config.get('sigmoid_k', None)
+    sigmoid_x0 = config.get('sigmoid_x0', None)
+    lg_config_path = config.get('lg_config_path', None)
+    miewid_config_path = config.get('miewid_config_path', None)
+    miewid_model_path = config.get('miewid_model_path', None)
 
     qaid_score_dict = {}
     for qaid in tqdm.tqdm(qaids, desc='Hybrid matching'):
@@ -218,6 +356,12 @@ def wbia_plugin_hybrid(depc, qaid_list, daid_list, config):
             daids,
             config_path=config['config_path'],
             shortlist_k=shortlist_k,
+            alpha=alpha,
+            sigmoid_k=sigmoid_k,
+            sigmoid_x0=sigmoid_x0,
+            lg_config_path=lg_config_path,
+            miewid_config_path=miewid_config_path,
+            miewid_model_path=miewid_model_path,
         )
         qaid_score_dict[qaid] = dict(zip(daids, scores))
 
