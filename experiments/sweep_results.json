@@ -1,0 +1,811 @@
+{
+  "timestamp": "2026-02-28T21:17:50",
+  "config": {
+    "max_annotations": 300,
+    "shortlist_k": 50,
+    "alpha_values": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0
+    ],
+    "sigmoid_k_values": [
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.3,
+      0.5
+    ],
+    "sigmoid_x0_values": [
+      5.0,
+      10.0,
+      15.0,
+      20.0,
+      30.0
+    ]
+  },
+  "datasets": {
+    "deer": {
+      "n_annotations": 181,
+      "n_individuals": 62,
+      "score_distributions": {
+        "lg_true_match": {
+          "count": 186,
+          "mean": 48.47,
+          "median": 6.0,
+          "std": 77.17,
+          "min": 0.0,
+          "max": 483.25,
+          "p25": 1.45,
+          "p75": 86.31
+        },
+        "lg_false_match": {
+          "count": 5529,
+          "mean": 6.88,
+          "median": 3.09,
+          "std": 11.7,
+          "min": 0.0,
+          "max": 427.77,
+          "p25": 1.07,
+          "p75": 7.78
+        },
+        "miewid_true_match": {
+          "count": 186,
+          "mean": 0.66,
+          "median": 0.66,
+          "std": 0.08,
+          "min": 0.52,
+          "max": 0.87,
+          "p25": 0.6,
+          "p75": 0.71
+        },
+        "miewid_false_match": {
+          "count": 5529,
+          "mean": 0.61,
+          "median": 0.61,
+          "std": 0.05,
+          "min": 0.51,
+          "max": 0.82,
+          "p25": 0.58,
+          "p75": 0.63
+        }
+      },
+      "best_by_rank1": {
+        "alpha": 0.8,
+        "sigmoid_k": 0.05,
+        "sigmoid_x0": 30.0,
+        "rank1": 55.25,
+        "rank5": 66.85,
+        "rank10": 69.61,
+        "rank20": 76.24,
+        "mAP": 41.57
+      },
+      "best_by_mAP": {
+        "alpha": 0.8,
+        "sigmoid_k": 0.05,
+        "sigmoid_x0": 30.0,
+        "rank1": 55.25,
+        "rank5": 66.85,
+        "rank10": 69.61,
+        "rank20": 76.24,
+        "mAP": 41.57
+      }
+    },
+    "trout": {
+      "n_annotations": 276,
+      "n_individuals": 96,
+      "score_distributions": {
+        "lg_true_match": {
+          "count": 344,
+          "mean": 297.56,
+          "median": 267.51,
+          "std": 241.6,
+          "min": 0.0,
+          "max": 956.66,
+          "p25": 73.76,
+          "p75": 487.45
+        },
+        "lg_false_match": {
+          "count": 8645,
+          "mean": 9.34,
+          "median": 2.88,
+          "std": 19.81,
+          "min": 0.0,
+          "max": 382.58,
+          "p25": 0.37,
+          "p75": 11.65
+        },
+        "miewid_true_match": {
+          "count": 344,
+          "mean": 0.76,
+          "median": 0.77,
+          "std": 0.09,
+          "min": 0.54,
+          "max": 0.96,
+          "p25": 0.69,
+          "p75": 0.83
+        },
+        "miewid_false_match": {
+          "count": 8645,
+          "mean": 0.61,
+          "median": 0.6,
+          "std": 0.06,
+          "min": 0.51,
+          "max": 0.87,
+          "p25": 0.57,
+          "p75": 0.65
+        }
+      },
+      "best_by_rank1": {
+        "alpha": 0.5,
+        "sigmoid_k": 0.05,
+        "sigmoid_x0": 30.0,
+        "rank1": 81.52,
+        "rank5": 89.13,
+        "rank10": 94.2,
+        "rank20": 97.46,
+        "mAP": 79.5
+      },
+      "best_by_mAP": {
+        "alpha": 0.5,
+        "sigmoid_k": 0.05,
+        "sigmoid_x0": 30.0,
+        "rank1": 81.52,
+        "rank5": 89.13,
+        "rank10": 94.2,
+        "rank20": 97.46,
+        "mAP": 79.5
+      }
+    },
+    "leopard": {
+      "n_annotations": 300,
+      "n_individuals": 22,
+      "score_distributions": {
+        "lg_true_match": {
+          "count": 6164,
+          "mean": 73.7,
+          "median": 12.02,
+          "std": 132.48,
+          "min": 0.0,
+          "max": 1483.47,
+          "p25": 2.72,
+          "p75": 102.91
+        },
+        "lg_false_match": {
+          "count": 4387,
+          "mean": 6.28,
+          "median": 3.68,
+          "std": 8.3,
+          "min": 0.0,
+          "max": 92.45,
+          "p25": 1.53,
+          "p75": 7.68
+        },
+        "miewid_true_match": {
+          "count": 6164,
+          "mean": 0.69,
+          "median": 0.68,
+          "std": 0.07,
+          "min": 0.52,
+          "max": 0.97,
+          "p25": 0.64,
+          "p75": 0.73
+        },
+        "miewid_false_match": {
+          "count": 4387,
+          "mean": 0.56,
+          "median": 0.56,
+          "std": 0.03,
+          "min": 0.51,
+          "max": 0.76,
+          "p25": 0.54,
+          "p75": 0.58
+        }
+      },
+      "best_by_rank1": {
+        "alpha": 0.8,
+        "sigmoid_k": 0.05,
+        "sigmoid_x0": 30.0,
+        "rank1": 91.67,
+        "rank5": 93.67,
+        "rank10": 95.67,
+        "rank20": 96.33,
+        "mAP": 76.91
+      },
+      "best_by_mAP": {
+        "alpha": 0.9,
+        "sigmoid_k": 0.05,
+        "sigmoid_x0": 30.0,
+        "rank1": 91.33,
+        "rank5": 94.67,
+        "rank10": 95.67,
+        "rank20": 96.0,
+        "mAP": 77.53
+      }
+    },
+    "hyena": {
+      "n_annotations": 300,
+      "n_individuals": 23,
+      "score_distributions": {
+        "lg_true_match": {
+          "count": 2717,
+          "mean": 61.95,
+          "median": 5.59,
+          "std": 122.93,
+          "min": 0.0,
+          "max": 1590.67,
+          "p25": 1.89,
+          "p75": 92.79
+        },
+        "lg_false_match": {
+          "count": 6944,
+          "mean": 4.23,
+          "median": 2.64,
+          "std": 4.9,
+          "min": 0.0,
+          "max": 51.52,
+          "p25": 1.21,
+          "p75": 5.27
+        },
+        "miewid_true_match": {
+          "count": 2717,
+          "mean": 0.66,
+          "median": 0.63,
+          "std": 0.09,
+          "min": 0.52,
+          "max": 0.97,
+          "p25": 0.59,
+          "p75": 0.71
+        },
+        "miewid_false_match": {
+          "count": 6944,
+          "mean": 0.59,
+          "median": 0.6,
+          "std": 0.03,
+          "min": 0.51,
+          "max": 0.73,
+          "p25": 0.57,
+          "p75": 0.62
+        }
+      },
+      "best_by_rank1": {
+        "alpha": 0.6,
+        "sigmoid_k": 0.05,
+        "sigmoid_x0": 5.0,
+        "rank1": 97.67,
+        "rank5": 99.33,
+        "rank10": 99.33,
+        "rank20": 99.67,
+        "mAP": 57.97
+      },
+      "best_by_mAP": {
+        "alpha": 0.9,
+        "sigmoid_k": 0.2,
+        "sigmoid_x0": 30.0,
+        "rank1": 96.33,
+        "rank5": 98.67,
+        "rank10": 99.33,
+        "rank20": 99.33,
+        "mAP": 59.99
+      }
+    },
+    "whaleshark": {
+      "n_annotations": 300,
+      "n_individuals": 17,
+      "score_distributions": {
+        "lg_true_match": {
+          "count": 3743,
+          "mean": 22.24,
+          "median": 0.0,
+          "std": 75.65,
+          "min": 0.0,
+          "max": 1043.12,
+          "p25": 0.0,
+          "p75": 1.35
+        },
+        "lg_false_match": {
+          "count": 5569,
+          "mean": 3.71,
+          "median": 0.0,
+          "std": 11.25,
+          "min": 0.0,
+          "max": 121.12,
+          "p25": 0.0,
+          "p75": 0.85
+        },
+        "miewid_true_match": {
+          "count": 3743,
+          "mean": 0.73,
+          "median": 0.73,
+          "std": 0.07,
+          "min": 0.51,
+          "max": 0.95,
+          "p25": 0.68,
+          "p75": 0.78
+        },
+        "miewid_false_match": {
+          "count": 5569,
+          "mean": 0.57,
+          "median": 0.57,
+          "std": 0.03,
+          "min": 0.51,
+          "max": 0.78,
+          "p25": 0.55,
+          "p75": 0.59
+        }
+      },
+      "best_by_rank1": {
+        "alpha": 0.9,
+        "sigmoid_k": 0.05,
+        "sigmoid_x0": 5.0,
+        "rank1": 92.67,
+        "rank5": 95.33,
+        "rank10": 97.33,
+        "rank20": 98.67,
+        "mAP": 82.37
+      },
+      "best_by_mAP": {
+        "alpha": 1.0,
+        "sigmoid_k": 0.05,
+        "sigmoid_x0": 5.0,
+        "rank1": 92.67,
+        "rank5": 95.0,
+        "rank10": 97.33,
+        "rank20": 98.67,
+        "mAP": 83.02
+      }
+    },
+    "seastar": {
+      "n_annotations": 300,
+      "n_individuals": 13,
+      "score_distributions": {
+        "lg_true_match": {
+          "count": 2665,
+          "mean": 226.04,
+          "median": 21.03,
+          "std": 363.91,
+          "min": 0.0,
+          "max": 1430.71,
+          "p25": 5.31,
+          "p75": 276.67
+        },
+        "lg_false_match": {
+          "count": 7627,
+          "mean": 12.04,
+          "median": 5.57,
+          "std": 39.2,
+          "min": 0.0,
+          "max": 911.57,
+          "p25": 2.59,
+          "p75": 11.53
+        },
+        "miewid_true_match": {
+          "count": 2665,
+          "mean": 0.76,
+          "median": 0.76,
+          "std": 0.07,
+          "min": 0.55,
+          "max": 0.97,
+          "p25": 0.73,
+          "p75": 0.8
+        },
+        "miewid_false_match": {
+          "count": 7627,
+          "mean": 0.73,
+          "median": 0.74,
+          "std": 0.05,
+          "min": 0.55,
+          "max": 0.88,
+          "p25": 0.71,
+          "p75": 0.76
+        }
+      },
+      "best_by_rank1": {
+        "alpha": 0.9,
+        "sigmoid_k": 0.05,
+        "sigmoid_x0": 20.0,
+        "rank1": 100.0,
+        "rank5": 100.0,
+        "rank10": 100.0,
+        "rank20": 100.0,
+        "mAP": 56.29
+      },
+      "best_by_mAP": {
+        "alpha": 0.8,
+        "sigmoid_k": 0.05,
+        "sigmoid_x0": 30.0,
+        "rank1": 99.67,
+        "rank5": 100.0,
+        "rank10": 100.0,
+        "rank20": 100.0,
+        "mAP": 56.5
+      }
+    }
+  },
+  "cross_dataset": {
+    "best": {
+      "alpha": 0.8,
+      "sigmoid_k": 0.05,
+      "sigmoid_x0": 30.0,
+      "avg_rank1": 85.71,
+      "avg_rank5": 90.49,
+      "avg_mAP": 65.38,
+      "per_dataset": {
+        "deer": {
+          "rank1": 55.25,
+          "mAP": 41.57
+        },
+        "trout": {
+          "rank1": 79.35,
+          "mAP": 77.62
+        },
+        "leopard": {
+          "rank1": 91.67,
+          "mAP": 76.91
+        },
+        "hyena": {
+          "rank1": 97.33,
+          "mAP": 59.5
+        },
+        "whaleshark": {
+          "rank1": 91.0,
+          "mAP": 80.19
+        },
+        "seastar": {
+          "rank1": 99.67,
+          "mAP": 56.5
+        }
+      }
+    },
+    "top_10": [
+      {
+        "alpha": 0.8,
+        "sigmoid_k": 0.05,
+        "sigmoid_x0": 30.0,
+        "avg_rank1": 85.71,
+        "avg_rank5": 90.49,
+        "avg_mAP": 65.38,
+        "per_dataset": {
+          "deer": {
+            "rank1": 55.25,
+            "mAP": 41.57
+          },
+          "trout": {
+            "rank1": 79.35,
+            "mAP": 77.62
+          },
+          "leopard": {
+            "rank1": 91.67,
+            "mAP": 76.91
+          },
+          "hyena": {
+            "rank1": 97.33,
+            "mAP": 59.5
+          },
+          "whaleshark": {
+            "rank1": 91.0,
+            "mAP": 80.19
+          },
+          "seastar": {
+            "rank1": 99.67,
+            "mAP": 56.5
+          }
+        }
+      },
+      {
+        "alpha": 0.7,
+        "sigmoid_k": 0.05,
+        "sigmoid_x0": 30.0,
+        "avg_rank1": 85.47,
+        "avg_rank5": 90.28,
+        "avg_mAP": 64.78,
+        "per_dataset": {
+          "deer": {
+            "rank1": 54.7,
+            "mAP": 41.21
+          },
+          "trout": {
+            "rank1": 80.8,
+            "mAP": 78.87
+          },
+          "leopard": {
+            "rank1": 90.67,
+            "mAP": 75.82
+          },
+          "hyena": {
+            "rank1": 97.67,
+            "mAP": 58.99
+          },
+          "whaleshark": {
+            "rank1": 89.33,
+            "mAP": 77.58
+          },
+          "seastar": {
+            "rank1": 99.67,
+            "mAP": 56.22
+          }
+        }
+      },
+      {
+        "alpha": 0.8,
+        "sigmoid_k": 0.05,
+        "sigmoid_x0": 20.0,
+        "avg_rank1": 85.43,
+        "avg_rank5": 90.24,
+        "avg_mAP": 65.11,
+        "per_dataset": {
+          "deer": {
+            "rank1": 54.7,
+            "mAP": 41.4
+          },
+          "trout": {
+            "rank1": 77.9,
+            "mAP": 76.74
+          },
+          "leopard": {
+            "rank1": 91.33,
+            "mAP": 76.63
+          },
+          "hyena": {
+            "rank1": 97.33,
+            "mAP": 59.28
+          },
+          "whaleshark": {
+            "rank1": 91.67,
+            "mAP": 80.14
+          },
+          "seastar": {
+            "rank1": 99.67,
+            "mAP": 56.45
+          }
+        }
+      },
+      {
+        "alpha": 0.7,
+        "sigmoid_k": 0.05,
+        "sigmoid_x0": 10.0,
+        "avg_rank1": 85.34,
+        "avg_rank5": 90.1,
+        "avg_mAP": 64.38,
+        "per_dataset": {
+          "deer": {
+            "rank1": 54.7,
+            "mAP": 40.88
+          },
+          "trout": {
+            "rank1": 79.71,
+            "mAP": 77.8
+          },
+          "leopard": {
+            "rank1": 91.33,
+            "mAP": 75.77
+          },
+          "hyena": {
+            "rank1": 97.33,
+            "mAP": 58.55
+          },
+          "whaleshark": {
+            "rank1": 89.33,
+            "mAP": 77.18
+          },
+          "seastar": {
+            "rank1": 99.67,
+            "mAP": 56.11
+          }
+        }
+      },
+      {
+        "alpha": 0.7,
+        "sigmoid_k": 0.05,
+        "sigmoid_x0": 15.0,
+        "avg_rank1": 85.3,
+        "avg_rank5": 90.31,
+        "avg_mAP": 64.46,
+        "per_dataset": {
+          "deer": {
+            "rank1": 54.7,
+            "mAP": 40.92
+          },
+          "trout": {
+            "rank1": 80.43,
+            "mAP": 78.46
+          },
+          "leopard": {
+            "rank1": 91.0,
+            "mAP": 75.64
+          },
+          "hyena": {
+            "rank1": 97.33,
+            "mAP": 58.62
+          },
+          "whaleshark": {
+            "rank1": 88.67,
+            "mAP": 76.98
+          },
+          "seastar": {
+            "rank1": 99.67,
+            "mAP": 56.12
+          }
+        }
+      },
+      {
+        "alpha": 0.6,
+        "sigmoid_k": 0.05,
+        "sigmoid_x0": 30.0,
+        "avg_rank1": 85.2,
+        "avg_rank5": 90.33,
+        "avg_mAP": 64.21,
+        "per_dataset": {
+          "deer": {
+            "rank1": 54.7,
+            "mAP": 40.8
+          },
+          "trout": {
+            "rank1": 81.16,
+            "mAP": 79.44
+          },
+          "leopard": {
+            "rank1": 91.33,
+            "mAP": 75.33
+          },
+          "hyena": {
+            "rank1": 97.33,
+            "mAP": 58.43
+          },
+          "whaleshark": {
+            "rank1": 87.0,
+            "mAP": 75.39
+          },
+          "seastar": {
+            "rank1": 99.67,
+            "mAP": 55.9
+          }
+        }
+      },
+      {
+        "alpha": 0.7,
+        "sigmoid_k": 0.05,
+        "sigmoid_x0": 5.0,
+        "avg_rank1": 85.18,
+        "avg_rank5": 90.04,
+        "avg_mAP": 64.3,
+        "per_dataset": {
+          "deer": {
+            "rank1": 54.14,
+            "mAP": 40.79
+          },
+          "trout": {
+            "rank1": 78.62,
+            "mAP": 77.14
+          },
+          "leopard": {
+            "rank1": 91.33,
+            "mAP": 75.75
+          },
+          "hyena": {
+            "rank1": 97.33,
+            "mAP": 58.55
+          },
+          "whaleshark": {
+            "rank1": 90.0,
+            "mAP": 77.45
+          },
+          "seastar": {
+            "rank1": 99.67,
+            "mAP": 56.11
+          }
+        }
+      },
+      {
+        "alpha": 0.7,
+        "sigmoid_k": 0.05,
+        "sigmoid_x0": 20.0,
+        "avg_rank1": 85.11,
+        "avg_rank5": 90.42,
+        "avg_mAP": 64.46,
+        "per_dataset": {
+          "deer": {
+            "rank1": 53.59,
+            "mAP": 40.64
+          },
+          "trout": {
+            "rank1": 80.43,
+            "mAP": 78.56
+          },
+          "leopard": {
+            "rank1": 91.0,
+            "mAP": 75.68
+          },
+          "hyena": {
+            "rank1": 97.67,
+            "mAP": 58.76
+          },
+          "whaleshark": {
+            "rank1": 88.33,
+            "mAP": 77.01
+          },
+          "seastar": {
+            "rank1": 99.67,
+            "mAP": 56.14
+          }
+        }
+      },
+      {
+        "alpha": 0.8,
+        "sigmoid_k": 0.1,
+        "sigmoid_x0": 30.0,
+        "avg_rank1": 85.06,
+        "avg_rank5": 90.28,
+        "avg_mAP": 64.72,
+        "per_dataset": {
+          "deer": {
+            "rank1": 54.14,
+            "mAP": 40.97
+          },
+          "trout": {
+            "rank1": 77.9,
+            "mAP": 76.78
+          },
+          "leopard": {
+            "rank1": 91.33,
+            "mAP": 76.37
+          },
+          "hyena": {
+            "rank1": 97.33,
+            "mAP": 59.41
+          },
+          "whaleshark": {
+            "rank1": 90.0,
+            "mAP": 78.58
+          },
+          "seastar": {
+            "rank1": 99.67,
+            "mAP": 56.19
+          }
+        }
+      },
+      {
+        "alpha": 0.6,
+        "sigmoid_k": 0.05,
+        "sigmoid_x0": 20.0,
+        "avg_rank1": 85.05,
+        "avg_rank5": 90.33,
+        "avg_mAP": 63.85,
+        "per_dataset": {
+          "deer": {
+            "rank1": 54.14,
+            "mAP": 40.58
+          },
+          "trout": {
+            "rank1": 80.8,
+            "mAP": 78.82
+          },
+          "leopard": {
+            "rank1": 91.0,
+            "mAP": 75.05
+          },
+          "hyena": {
+            "rank1": 97.67,
+            "mAP": 58.14
+          },
+          "whaleshark": {
+            "rank1": 87.0,
+            "mAP": 74.74
+          },
+          "seastar": {
+            "rank1": 99.67,
+            "mAP": 55.79
+          }
+        }
+      }
+    ]
+  }
+}
